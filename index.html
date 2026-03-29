@@ -1,0 +1,1172 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generational Runner</title>
+  <meta name="description" content="Nine stages of evolution. Nine market caps to break. The chart is the game." />
+  <meta property="og:title" content="Generational Runner" />
+  <meta property="og:description" content="Nine stages of evolution. Nine market caps to break. The chart is the game." />
+  <meta property="og:image" content="Generational Runnerrrrr.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&family=Press+Start+2P&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg: #FAF9F6;
+      --surface: #FFFFFF;
+      --text: #1C1917;
+      --text-secondary: #57534E;
+      --text-muted: #A8A29E;
+      --bronze: #92400E;
+      --bronze-mid: #B45309;
+      --amber: #D97706;
+      --gold: #F59E0B;
+      --bronze-glow: rgba(217, 119, 6, 0.15);
+      --bronze-bg: #FFFBEB;
+      --locked: #D6D3D1;
+      --locked-bg: #F5F5F4;
+      --locked-text: #A8A29E;
+      --line: #E7E5E4;
+      --border: #E7E5E4;
+      --dark: #1C1917;
+      --font-body: 'Inter', system-ui, -apple-system, sans-serif;
+      --font-pixel: 'Press Start 2P', monospace;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: var(--font-body);
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      overflow-x: hidden;
+    }
+
+    /* ═══════════════════════════════════════
+       CUSTOM SCROLLBAR
+       ═══════════════════════════════════════ */
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: var(--bg);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--amber);
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: var(--bronze-mid);
+    }
+
+    /* ═══════════════════════════════════════
+       SELECTION COLOR
+       ═══════════════════════════════════════ */
+    ::selection {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+    ::-moz-selection {
+      background: var(--amber);
+      color: #FFFFFF;
+    }
+
+    /* ═══════════════════════════════════════
+       SCROLL PROGRESS BAR
+       ═══════════════════════════════════════ */
+    .scroll-progress {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--bronze-mid), var(--amber), var(--gold));
+      z-index: 100;
+      transition: width 0.05s linear;
+    }
+
+    /* ═══════════════════════════════════════
+       PARTICLE CANVAS
+       ═══════════════════════════════════════ */
+    #particles {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    main, footer {
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ═══════════════════════════════════════
+       CURSOR TRAIL PARTICLES
+       ═══════════════════════════════════════ */
+    .cursor-particle {
+      position: fixed;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 99;
+      will-change: transform, opacity;
+    }
+
+    /* ═══════════════════════════════════════
+       HERO
+       ═══════════════════════════════════════ */
+    .hero {
+      text-align: center;
+      padding: 80px 24px 64px;
+      max-width: 840px;
+      margin: 0 auto;
+    }
+
+    .hero-title {
+      font-family: var(--font-body);
+      font-weight: 900;
+      font-size: clamp(28px, 6vw, 56px);
+      letter-spacing: -0.03em;
+      line-height: 1.05;
+      color: var(--text);
+      margin-bottom: 40px;
+    }
+
+    .hero-title span {
+      display: block;
+      background: linear-gradient(135deg, var(--bronze) 0%, var(--amber) 50%, var(--gold) 100%);
+      background-size: 200% 200%;
+      animation: shimmer 4s ease-in-out infinite;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    @keyframes shimmer {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+
+    .hero-image-wrap {
+      position: relative;
+      margin: 0 auto 40px;
+      max-width: 520px;
+    }
+
+    /* Glow behind the hero image */
+    .hero-image-wrap::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 120%;
+      height: 120%;
+      background: radial-gradient(circle,
+        rgba(217, 119, 6, 0.12) 0%,
+        rgba(217, 119, 6, 0.05) 40%,
+        transparent 70%
+      );
+      z-index: -1;
+    }
+
+    .hero-image {
+      width: 100%;
+      display: block;
+    }
+
+    .hero-tagline {
+      font-size: 18px;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+    }
+
+    .hero-badges {
+      display: flex;
+      justify-content: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      display: inline-block;
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      padding: 10px 18px;
+      border: 2px solid var(--border);
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+      border-radius: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .badge:hover {
+      border-color: var(--amber);
+      color: var(--amber);
+      transform: translateY(-1px);
+    }
+
+    .badge--primary {
+      border-color: var(--bronze-mid);
+      color: var(--bronze-mid);
+    }
+
+    /* ═══════════════════════════════════════
+       TICKER / MARQUEE
+       ═══════════════════════════════════════ */
+    .ticker {
+      background: var(--bg);
+      overflow: hidden;
+      padding: 16px 0;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      user-select: none;
+    }
+
+    .ticker-track {
+      display: flex;
+      width: max-content;
+      animation: tickerScroll 32s linear infinite;
+    }
+
+    .ticker-track:hover {
+      animation-play-state: paused;
+    }
+
+    .ticker-text {
+      font-family: var(--font-pixel);
+      font-size: 11px;
+      color: var(--bronze-mid);
+      white-space: nowrap;
+      letter-spacing: 0.06em;
+      line-height: 1;
+    }
+
+    .ticker-text .sep {
+      display: inline-block;
+      margin: 0 24px;
+      color: var(--text-muted);
+      opacity: 0.4;
+    }
+
+    @keyframes tickerScroll {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-50%); }
+    }
+
+    /* ═══════════════════════════════════════
+       EVOLUTION SECTION
+       ═══════════════════════════════════════ */
+    .evolution {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 64px 24px 80px;
+    }
+
+    .section-label {
+      font-family: var(--font-pixel);
+      font-size: 10px;
+      color: var(--bronze-mid);
+      letter-spacing: 0.08em;
+      margin-bottom: 32px;
+      text-align: center;
+    }
+
+    /* ── Market Cap Tracker ── */
+    .tracker {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 32px;
+      margin-bottom: 48px;
+      text-align: center;
+      transition: box-shadow 0.2s ease;
+    }
+
+    .tracker:hover {
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.06);
+    }
+
+    .tracker-label {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--text-muted);
+      letter-spacing: 0.12em;
+      margin-bottom: 8px;
+    }
+
+    .tracker-cap {
+      font-weight: 900;
+      font-size: clamp(36px, 8vw, 52px);
+      color: var(--text);
+      margin-bottom: 28px;
+      letter-spacing: -0.02em;
+    }
+
+    .tracker-bar {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 20px;
+    }
+
+    .tracker-segment {
+      flex: 1;
+      height: 8px;
+      background: var(--line);
+      border-radius: 4px;
+      overflow: hidden;
+    }
+
+    .tracker-segment-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--bronze-mid), var(--amber));
+      border-radius: 4px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .tracker-segment-labels {
+      display: flex;
+      gap: 3px;
+      margin-bottom: 24px;
+    }
+
+    .tracker-segment-label {
+      flex: 1;
+      font-family: var(--font-pixel);
+      font-size: 6px;
+      color: var(--text-muted);
+      text-align: center;
+      opacity: 0.6;
+    }
+
+    .tracker-divider {
+      width: 40px;
+      height: 1px;
+      background: var(--line);
+      margin: 0 auto 16px;
+    }
+
+    .tracker-next {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--amber);
+      letter-spacing: 0.04em;
+    }
+
+    .tracker-stage-name {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* ── Timeline ── */
+    .timeline {
+      position: relative;
+      padding-left: 52px;
+    }
+
+    .timeline-line {
+      position: absolute;
+      left: 18px;
+      top: 12px;
+      bottom: 12px;
+      width: 2px;
+      background: var(--line);
+      z-index: 0;
+    }
+
+    .timeline-line-fill {
+      width: 100%;
+      height: 0%;
+      background: linear-gradient(180deg, var(--bronze-mid), var(--amber));
+      border-radius: 1px;
+      transition: height 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    .stage {
+      position: relative;
+      margin-bottom: 12px;
+    }
+
+    .stage:last-child { margin-bottom: 0; }
+
+    /* Timeline node dot */
+    .stage-node {
+      position: absolute;
+      left: -41px;
+      top: 22px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--locked);
+      border: 3px solid var(--bg);
+      z-index: 2;
+      transition: background 0.3s, box-shadow 0.3s;
+    }
+
+    .stage.completed .stage-node {
+      background: var(--bronze-mid);
+    }
+
+    .stage.active .stage-node {
+      background: var(--amber);
+      box-shadow: 0 0 0 4px var(--bronze-glow), 0 0 16px var(--bronze-glow);
+      animation: nodePulse 2.4s ease-in-out infinite;
+    }
+
+    /* Stage card */
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 20px;
+      transition: all 0.2s ease;
+      cursor: default;
+    }
+
+    .stage-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(0,0,0,0.07);
+    }
+
+    .stage.active .stage-card {
+      border-color: var(--amber);
+      background: var(--bronze-bg);
+      box-shadow: 0 0 0 1px var(--amber), 0 4px 20px rgba(217, 119, 6, 0.08);
+    }
+
+    .stage.active .stage-card:hover {
+      box-shadow: 0 0 0 1px var(--amber), 0 8px 28px rgba(217, 119, 6, 0.14);
+    }
+
+    .stage.locked .stage-card {
+      opacity: 0.45;
+      background: var(--locked-bg);
+    }
+
+    .stage.locked .stage-card:hover {
+      transform: none;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .stage-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .stage-level {
+      font-family: var(--font-pixel);
+      font-size: 8px;
+      color: var(--text-muted);
+      letter-spacing: 0.02em;
+    }
+
+    .stage.active .stage-level { color: var(--bronze-mid); }
+    .stage.completed .stage-level { color: var(--bronze); }
+
+    .stage-cap {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--text-muted);
+    }
+
+    .stage.active .stage-cap { color: var(--amber); }
+    .stage.completed .stage-cap { color: var(--bronze-mid); }
+
+    .stage-body {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .stage-name {
+      font-weight: 600;
+      font-size: 17px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    .stage.locked .stage-name { color: var(--locked-text); }
+
+    .stage-status {
+      font-family: var(--font-pixel);
+      font-size: 7px;
+      letter-spacing: 0.04em;
+    }
+
+    .stage.active .stage-status { color: var(--amber); }
+    .stage.locked .stage-status { color: var(--locked-text); }
+    .stage.completed .stage-status { color: var(--bronze-mid); }
+
+    /* Progress bar inside active stage */
+    .stage-progress {
+      margin-top: 14px;
+      height: 6px;
+      background: rgba(180, 83, 9, 0.1);
+      border-radius: 3px;
+      overflow: hidden;
+      display: none;
+    }
+
+    .stage.active .stage-progress { display: block; }
+
+    .stage-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--bronze-mid), var(--gold));
+      border-radius: 3px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* ═══════════════════════════════════════
+       ABOUT
+       ═══════════════════════════════════════ */
+    .about {
+      max-width: 620px;
+      margin: 0 auto;
+      padding: 0 24px 80px;
+      text-align: center;
+    }
+
+    .about-text {
+      font-size: 17px;
+      color: var(--text-secondary);
+      line-height: 1.75;
+      max-width: 460px;
+      margin: 0 auto;
+    }
+
+    /* ═══════════════════════════════════════
+       FOOTER
+       ═══════════════════════════════════════ */
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 36px 24px;
+      text-align: center;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 32px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .footer-links a {
+      font-family: var(--font-pixel);
+      font-size: 9px;
+      color: var(--text-secondary);
+      text-decoration: none;
+      letter-spacing: 0.04em;
+      transition: color 0.2s;
+    }
+
+    .footer-links a:hover { color: var(--amber); }
+
+    .footer-ca {
+      font-size: 13px;
+      color: var(--text-muted);
+      font-family: var(--font-body);
+      user-select: all;
+    }
+
+    /* ═══════════════════════════════════════
+       RUNNER (scroll-linked figure)
+       ═══════════════════════════════════════ */
+    .runner {
+      position: fixed;
+      bottom: 20px;
+      left: 10px;
+      z-index: 50;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .runner.visible { opacity: 0.55; }
+
+    .runner svg {
+      width: 32px;
+      height: 32px;
+      fill: var(--bronze-mid);
+      animation: runBob 0.35s ease-in-out infinite alternate;
+    }
+
+    @keyframes runBob {
+      0% { transform: translateY(0) rotate(-2deg); }
+      100% { transform: translateY(-5px) rotate(2deg); }
+    }
+
+    .runner-trail {
+      position: fixed;
+      bottom: 32px;
+      z-index: 49;
+      pointer-events: none;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      opacity: 0;
+      transition: opacity 0.4s;
+    }
+
+    .runner-trail.visible { opacity: 1; }
+
+    .runner-trail-dot {
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: var(--amber);
+    }
+
+    .runner-trail-dot:nth-child(1) { opacity: 0.1; }
+    .runner-trail-dot:nth-child(2) { opacity: 0.18; }
+    .runner-trail-dot:nth-child(3) { opacity: 0.25; }
+
+    /* ═══════════════════════════════════════
+       ANIMATIONS
+       ═══════════════════════════════════════ */
+    @keyframes nodePulse {
+      0%, 100% {
+        box-shadow: 0 0 0 4px var(--bronze-glow), 0 0 16px var(--bronze-glow);
+      }
+      50% {
+        box-shadow: 0 0 0 8px var(--bronze-glow), 0 0 28px rgba(217, 119, 6, 0.1);
+      }
+    }
+
+    .fade-in {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.6s ease forwards;
+    }
+
+    .fade-in-delay-1 { animation-delay: 0.1s; }
+    .fade-in-delay-2 { animation-delay: 0.2s; }
+    .fade-in-delay-3 { animation-delay: 0.35s; }
+
+    @keyframes fadeUp {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* ═══════════════════════════════════════
+       RESPONSIVE
+       ═══════════════════════════════════════ */
+    @media (max-width: 640px) {
+      .hero { padding: 56px 20px 48px; }
+      .hero-title { margin-bottom: 32px; }
+
+      .hero-image-wrap {
+        max-width: 320px;
+        margin-bottom: 32px;
+      }
+
+      .hero-tagline { font-size: 16px; }
+
+      .ticker { padding: 12px 0; }
+      .ticker-text { font-size: 9px; }
+      .ticker-text .sep { margin: 0 16px; }
+
+      .evolution { padding: 48px 16px 60px; }
+      .tracker { padding: 24px 20px; }
+
+      .tracker-cap {
+        font-size: 32px;
+        margin-bottom: 20px;
+      }
+
+      .tracker-segment-labels { display: none; }
+
+      .timeline { padding-left: 44px; }
+
+      .stage-node {
+        left: -34px;
+        width: 12px;
+        height: 12px;
+      }
+
+      .timeline-line { left: 15px; }
+      .stage-card { padding: 14px 16px; }
+      .stage-name { font-size: 15px; }
+      .stage-status { font-size: 6px; }
+
+      .about { padding: 0 20px 60px; }
+      .about-text { font-size: 15px; }
+      footer { padding: 28px 20px; }
+
+      .runner svg { width: 26px; height: 26px; }
+      .runner { bottom: 14px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ SCROLL PROGRESS BAR ═══ -->
+  <div class="scroll-progress" id="scroll-progress"></div>
+
+  <!-- ═══ PARTICLE BACKGROUND ═══ -->
+  <canvas id="particles"></canvas>
+
+  <main>
+    <!-- ═══ HERO ═══ -->
+    <section class="hero">
+      <h1 class="hero-title fade-in">
+        <span>GENERATIONAL RUNNER</span>
+      </h1>
+
+      <div class="hero-image-wrap fade-in fade-in-delay-1">
+        <img
+          src="Generational Runnerrrrr.png"
+          alt="Evolution of a runner — from ape to human"
+          class="hero-image"
+        />
+      </div>
+
+      <p class="hero-tagline fade-in fade-in-delay-2">
+        Break through. Level up. Keep running.
+      </p>
+
+      <div class="hero-badges fade-in fade-in-delay-3">
+        <div class="badge badge--primary">SOLANA</div>
+        <div class="badge">COMING SOON ON PUMP.FUN</div>
+      </div>
+    </section>
+
+    <!-- ═══ TICKER ═══ -->
+    <div class="ticker" aria-hidden="true">
+      <div class="ticker-track">
+        <span class="ticker-text">EVOLVE OR DIE<span class="sep">&bull;</span>GENERATIONAL RUNNER<span class="sep">&bull;</span>KEEP RUNNING<span class="sep">&bull;</span>THE CHART IS THE GAME<span class="sep">&bull;</span>APE TO ASCENDED<span class="sep">&bull;</span>BREAK THROUGH EVERY WALL<span class="sep">&bull;</span>9 STAGES 9 LIVES<span class="sep">&bull;</span></span>
+        <span class="ticker-text">EVOLVE OR DIE<span class="sep">&bull;</span>GENERATIONAL RUNNER<span class="sep">&bull;</span>KEEP RUNNING<span class="sep">&bull;</span>THE CHART IS THE GAME<span class="sep">&bull;</span>APE TO ASCENDED<span class="sep">&bull;</span>BREAK THROUGH EVERY WALL<span class="sep">&bull;</span>9 STAGES 9 LIVES<span class="sep">&bull;</span></span>
+      </div>
+    </div>
+
+    <!-- ═══ EVOLUTION MAP ═══ -->
+    <section class="evolution">
+      <div class="section-label fade-in">EVOLUTION MAP</div>
+
+      <div class="tracker fade-in fade-in-delay-1">
+        <div class="tracker-label">MARKET CAP</div>
+        <div class="tracker-cap" id="tracker-cap">$0</div>
+        <div class="tracker-bar" id="tracker-bar"></div>
+        <div class="tracker-segment-labels" id="tracker-labels"></div>
+        <div class="tracker-divider"></div>
+        <div class="tracker-next" id="tracker-next">NEXT EVOLUTION: $50,000</div>
+        <div class="tracker-stage-name" id="tracker-stage">Waiting for genesis&hellip;</div>
+      </div>
+
+      <div class="timeline" id="timeline">
+        <div class="timeline-line">
+          <div class="timeline-line-fill" id="timeline-fill"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ═══ ABOUT ═══ -->
+    <section class="about">
+      <div class="section-label fade-in">ABOUT</div>
+      <p class="about-text fade-in fade-in-delay-1">
+        Every token pumps. This one evolves. Nine stages of evolution,
+        nine market caps to break through. Start as ooze, end as something
+        greater. The chart is the game. You're either running or you're extinct.
+      </p>
+    </section>
+  </main>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer>
+    <div class="footer-links">
+      <a href="#" target="_blank" rel="noopener">TWITTER</a>
+      <a href="#" target="_blank" rel="noopener">PUMP.FUN</a>
+    </div>
+    <div class="footer-ca">CA: TBA</div>
+  </footer>
+
+  <!-- ═══ RUNNING FIGURE ═══ -->
+  <div class="runner" id="runner">
+    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+      <path d="M13.49 5.48c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm-3.6 13.9l1-4.4 2.1 2v6h2v-7.5l-2.1-2 .6-3c1.3 1.5 3.3 2.5 5.5 2.5v-2c-1.86 0-3.47-1.01-4.35-2.49l-.95-1.6c-.35-.59-.99-.99-1.69-.99-.31 0-.61.08-.9.21L7 9.59V14h2v-3.34l1.89-.82"/>
+    </svg>
+  </div>
+  <div class="runner-trail" id="runner-trail">
+    <span class="runner-trail-dot"></span>
+    <span class="runner-trail-dot"></span>
+    <span class="runner-trail-dot"></span>
+  </div>
+
+  <script>
+    /* ═══════════════════════════════════════
+       CONFIG
+       ═══════════════════════════════════════ */
+    const STAGES = [
+      { name: 'Primordial Ooze', cap: 50_000 },
+      { name: 'First Steps',     cap: 100_000 },
+      { name: 'Primate',         cap: 200_000 },
+      { name: 'Ape',             cap: 300_000 },
+      { name: 'Caveman',         cap: 400_000 },
+      { name: 'Hunter',          cap: 500_000 },
+      { name: 'Civilization',    cap: 750_000 },
+      { name: 'Modern Man',      cap: 1_000_000 },
+      { name: 'Ascended',        cap: 10_000_000 },
+    ];
+
+    const CURRENT_CAP = 0;
+
+    /* ═══════════════════════════════════════
+       HELPERS
+       ═══════════════════════════════════════ */
+    function fmtShort(n) {
+      if (n >= 1_000_000) return '$' + (n / 1_000_000) + 'M';
+      if (n >= 1_000) return '$' + (n / 1_000) + 'K';
+      return '$' + n;
+    }
+
+    function fmtFull(n) {
+      return '$' + n.toLocaleString('en-US');
+    }
+
+    function activeIndex() {
+      for (let i = STAGES.length - 1; i >= 0; i--) {
+        if (CURRENT_CAP >= STAGES[i].cap) return i + 1;
+      }
+      return CURRENT_CAP > 0 ? 0 : -1;
+    }
+
+    function stageProgress(i) {
+      const floor = i > 0 ? STAGES[i - 1].cap : 0;
+      const ceiling = STAGES[i].cap;
+      return Math.min(Math.max((CURRENT_CAP - floor) / (ceiling - floor), 0), 1);
+    }
+
+    /* ═══════════════════════════════════════
+       RENDER STAGES
+       ═══════════════════════════════════════ */
+    function render() {
+      const idx = activeIndex();
+
+      const barEl = document.getElementById('tracker-bar');
+      const labelsEl = document.getElementById('tracker-labels');
+
+      barEl.innerHTML = STAGES.map((s, i) => {
+        let pct = 0;
+        if (idx >= 0) {
+          if (i < idx) pct = 100;
+          else if (i === idx) pct = stageProgress(i) * 100;
+        }
+        return `<div class="tracker-segment">
+          <div class="tracker-segment-fill" style="width:${pct}%"></div>
+        </div>`;
+      }).join('');
+
+      labelsEl.innerHTML = STAGES.map(s =>
+        `<div class="tracker-segment-label">${fmtShort(s.cap)}</div>`
+      ).join('');
+
+      document.getElementById('tracker-cap').textContent = fmtFull(CURRENT_CAP);
+
+      const nextEl = document.getElementById('tracker-next');
+      const stageEl = document.getElementById('tracker-stage');
+
+      if (idx >= STAGES.length) {
+        nextEl.textContent = 'FULLY EVOLVED';
+        stageEl.textContent = STAGES[STAGES.length - 1].name;
+      } else if (idx < 0) {
+        nextEl.textContent = 'NEXT EVOLUTION: ' + fmtFull(STAGES[0].cap);
+        stageEl.innerHTML = 'Waiting for genesis&hellip;';
+      } else {
+        nextEl.textContent = 'NEXT EVOLUTION: ' + fmtFull(STAGES[idx].cap);
+        stageEl.textContent = idx > 0 ? STAGES[idx - 1].name : 'Pre-Genesis';
+      }
+
+      const timelineEl = document.getElementById('timeline');
+      const lineHTML = timelineEl.querySelector('.timeline-line').outerHTML;
+
+      timelineEl.innerHTML = lineHTML + STAGES.map((s, i) => {
+        let cls, status;
+        if (idx >= 0 && i < idx) {
+          cls = 'completed';
+          status = 'CLEARED';
+        } else if (i === idx || (idx === -1 && i === 0)) {
+          cls = 'active';
+          status = idx <= 0 ? 'STARTING POINT' : 'IN PROGRESS';
+        } else {
+          cls = 'locked';
+          status = 'LOCKED';
+        }
+
+        const pct = cls === 'active' && idx >= 0 ? stageProgress(i) * 100 : 0;
+
+        return `<div class="stage ${cls}">
+          <div class="stage-node"></div>
+          <div class="stage-card">
+            <div class="stage-header">
+              <span class="stage-level">LVL ${i + 1}</span>
+              <span class="stage-cap">${fmtShort(s.cap)}</span>
+            </div>
+            <div class="stage-body">
+              <span class="stage-name">${s.name}</span>
+              <span class="stage-status">${status}</span>
+            </div>
+            <div class="stage-progress">
+              <div class="stage-progress-fill" style="width:${pct}%"></div>
+            </div>
+          </div>
+        </div>`;
+      }).join('');
+
+      const fillEl = document.getElementById('timeline-fill');
+      if (fillEl) {
+        let fillPct = 0;
+        if (idx >= STAGES.length) fillPct = 100;
+        else if (idx > 0) fillPct = (idx / STAGES.length) * 100;
+        fillEl.style.height = fillPct + '%';
+      }
+    }
+
+    render();
+
+    /* ═══════════════════════════════════════
+       SCROLL FADE-IN (stages)
+       ═══════════════════════════════════════ */
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.15 });
+
+    document.querySelectorAll('.stage').forEach((el, i) => {
+      el.style.opacity = '0';
+      el.style.transform = 'translateY(16px)';
+      el.style.transition = `opacity 0.5s ease ${i * 0.06}s, transform 0.5s ease ${i * 0.06}s`;
+      observer.observe(el);
+    });
+
+    /* ═══════════════════════════════════════
+       SCROLL PROGRESS BAR
+       ═══════════════════════════════════════ */
+    (function initScrollProgress() {
+      const bar = document.getElementById('scroll-progress');
+      let ticking = false;
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            const scrollTop = window.scrollY;
+            const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+            const pct = docHeight > 0 ? (scrollTop / docHeight) * 100 : 0;
+            bar.style.width = pct + '%';
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+    })();
+
+    /* ═══════════════════════════════════════
+       PARTICLE SYSTEM (heavy)
+       ═══════════════════════════════════════ */
+    (function initParticles() {
+      const canvas = document.getElementById('particles');
+      const ctx = canvas.getContext('2d');
+      let W, H;
+
+      function resize() {
+        W = canvas.width = window.innerWidth;
+        H = canvas.height = window.innerHeight;
+      }
+
+      const COLORS = [
+        [180, 83, 9],
+        [217, 119, 6],
+        [245, 158, 11],
+        [146, 64, 14],
+        [251, 191, 36],
+        [161, 98, 7],
+      ];
+
+      const COUNT = Math.min(90, Math.floor(window.innerWidth / 14));
+      const particles = [];
+
+      class Particle {
+        constructor() { this.init(); }
+
+        init() {
+          this.x = Math.random() * (W || window.innerWidth);
+          this.y = Math.random() * (H || window.innerHeight);
+          this.r = Math.random() * 3 + 0.8;
+          this.vx = (Math.random() - 0.5) * 0.35;
+          this.vy = (Math.random() - 0.5) * 0.35 - 0.06;
+          const c = COLORS[Math.floor(Math.random() * COLORS.length)];
+          this.alpha = Math.random() * 0.18 + 0.04;
+          this.color = c;
+          this.pulseSpeed = Math.random() * 0.008 + 0.002;
+          this.pulsePhase = Math.random() * Math.PI * 2;
+        }
+
+        update() {
+          this.x += this.vx;
+          this.y += this.vy;
+          this.pulsePhase += this.pulseSpeed;
+
+          if (this.x < -20) this.x = W + 20;
+          if (this.x > W + 20) this.x = -20;
+          if (this.y < -20) this.y = H + 20;
+          if (this.y > H + 20) this.y = -20;
+        }
+
+        draw() {
+          const pulse = Math.sin(this.pulsePhase) * 0.5 + 0.5;
+          const a = this.alpha * (0.5 + pulse * 0.5);
+          const [r, g, b] = this.color;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.r + pulse * 1.2, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(${r},${g},${b},${a})`;
+          ctx.fill();
+        }
+      }
+
+      resize();
+      for (let i = 0; i < COUNT; i++) particles.push(new Particle());
+
+      let animId;
+      function loop() {
+        ctx.clearRect(0, 0, W, H);
+        for (const p of particles) {
+          p.update();
+          p.draw();
+        }
+        animId = requestAnimationFrame(loop);
+      }
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.hidden) cancelAnimationFrame(animId);
+        else animId = requestAnimationFrame(loop);
+      });
+
+      window.addEventListener('resize', resize);
+      animId = requestAnimationFrame(loop);
+    })();
+
+    /* ═══════════════════════════════════════
+       CURSOR TRAIL
+       ═══════════════════════════════════════ */
+    (function initCursorTrail() {
+      // Desktop only
+      if (window.matchMedia('(pointer: coarse)').matches) return;
+
+      const MAX_PARTICLES = 24;
+      let count = 0;
+      let skip = false;
+
+      document.addEventListener('mousemove', (e) => {
+        // Throttle: skip every other event
+        skip = !skip;
+        if (skip || count >= MAX_PARTICLES) return;
+
+        const el = document.createElement('div');
+        el.className = 'cursor-particle';
+        const size = Math.random() * 5 + 3;
+        const hue = 25 + Math.random() * 20; // amber range
+        const startX = e.clientX - size / 2;
+        const startY = e.clientY - size / 2;
+
+        el.style.cssText = `
+          width: ${size}px;
+          height: ${size}px;
+          left: ${startX}px;
+          top: ${startY}px;
+          background: hsl(${hue}, 85%, 50%);
+          opacity: 0.7;
+        `;
+
+        document.body.appendChild(el);
+        count++;
+
+        const duration = 500 + Math.random() * 300;
+        const drift = (Math.random() - 0.5) * 20;
+
+        el.animate([
+          { transform: 'translateY(0) translateX(0) scale(1)', opacity: 0.7 },
+          { transform: `translateY(35px) translateX(${drift}px) scale(0)`, opacity: 0 }
+        ], {
+          duration,
+          easing: 'ease-out',
+          fill: 'forwards'
+        }).onfinish = () => {
+          el.remove();
+          count--;
+        };
+      });
+    })();
+
+    /* ═══════════════════════════════════════
+       RUNNING FIGURE — scroll-linked
+       ═══════════════════════════════════════ */
+    (function initRunner() {
+      const runner = document.getElementById('runner');
+      const trail = document.getElementById('runner-trail');
+
+      let ticking = false;
+
+      function update() {
+        const scrollTop = window.scrollY;
+        const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+        const pct = maxScroll > 0 ? scrollTop / maxScroll : 0;
+
+        const maxX = window.innerWidth - 48;
+        const x = pct * maxX + 8;
+
+        runner.style.left = x + 'px';
+        trail.style.left = (x - 30) + 'px';
+
+        if (scrollTop > 80) {
+          runner.classList.add('visible');
+          trail.classList.add('visible');
+        } else {
+          runner.classList.remove('visible');
+          trail.classList.remove('visible');
+        }
+      }
+
+      window.addEventListener('scroll', () => {
+        if (!ticking) {
+          requestAnimationFrame(() => {
+            update();
+            ticking = false;
+          });
+          ticking = true;
+        }
+      }, { passive: true });
+
+      update();
+    })();
+  </script>
+
+</body>
+</html>
